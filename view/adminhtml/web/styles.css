@@ -4,12 +4,12 @@
  */
 
  .kkiapay-section .heading {
-    background: url("images/kkiapay_logo.png") no-repeat 0 50% / 18rem auto; 
+    background: url("https://kkiapay.me/wp-content/uploads/2024/04/cropped-favicon-kkiapay-270x270.png") no-repeat 0 50% / 18rem auto; 
     padding-left: 20rem;
   }
  .kkiapay-section .button-container {float: right;}
  .kkiapay-section .config-alt {
-     background: url("images/kkiapay_logo.png") no-repeat scroll 0 0 / 100% auto;
+     background: url("https://kkiapay.me/wp-content/uploads/2024/04/cropped-favicon-kkiapay-270x270.png") no-repeat scroll 0 0 / 100% auto;
      height: 30px;
      margin: 0.5rem 0 0;
      width: 320px;

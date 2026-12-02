@@ -1,39 +1,26 @@
 <?php
 /**
- * Copyright © 2016 Magento. All rights reserved.
- * See COPYING.txt for license details.
+ * kkiapay - Magento 2 payment gateway
  */
 namespace Magento\KkiapayPaymentGateway\Gateway\Response;
 
+use Magento\KkiapayPaymentGateway\Gateway\Request\VerifyRequest;
 use Magento\Payment\Gateway\Data\PaymentDataObjectInterface;
 use Magento\Payment\Gateway\Response\HandlerInterface;
 
+/**
+ * Stores the verified kkiapay transaction id on the payment (also used for replay detection).
+ */
 class TxnIdHandler implements HandlerInterface
 {
-    const TXN_ID = 'TXN_ID';
-
-    /**
-     * Handles transaction id
-     *
-     * @param array $handlingSubject
-     * @param array $response
-     * @return void
-     */
     public function handle(array $handlingSubject, array $response)
     {
-        if (!isset($handlingSubject['payment'])
-            || !$handlingSubject['payment'] instanceof PaymentDataObjectInterface
-        ) {
+        if (!isset($handlingSubject['payment']) || !$handlingSubject['payment'] instanceof PaymentDataObjectInterface) {
             throw new \InvalidArgumentException('Payment data object should be provided');
         }
 
-        /** @var PaymentDataObjectInterface $paymentDO */
-        $paymentDO = $handlingSubject['payment'];
-
-        $payment = $paymentDO->getPayment();
-
-        /** @var $payment \Magento\Sales\Model\Order\Payment */
-        $payment->setTransactionId($response[self::TXN_ID]);
-        $payment->setIsTransactionClosed(false);
+        $payment = $handlingSubject['payment']->getPayment();
+        $payment->setTransactionId($response[VerifyRequest::TRANSACTION_ID]);
+        $payment->setIsTransactionClosed(true);
     }
 }
