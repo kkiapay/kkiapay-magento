@@ -1,38 +1,37 @@
 <?php
 /**
- * Copyright © 2016 Magento. All rights reserved.
- * See COPYING.txt for license details.
+ * kkiapay - Magento 2 payment gateway
  */
 namespace Magento\KkiapayPaymentGateway\Model\Ui;
 
 use Magento\Checkout\Model\ConfigProviderInterface;
-use Magento\KkiapayPaymentGateway\Gateway\Http\Client\ClientMock;
+use Magento\KkiapayPaymentGateway\Model\Adminhtml\Source\Environment;
+use Magento\Payment\Gateway\ConfigInterface;
 
 /**
- * Class ConfigProvider
+ * Only public values are exposed to the storefront.
  */
 final class ConfigProvider implements ConfigProviderInterface
 {
     const CODE = 'kkiapay_gateway';
 
-    /**
-     * Retrieve assoc array of checkout configuration
-     *
-     * @return array
-     */
+    private $config;
+
+    public function __construct(ConfigInterface $config)
+    {
+        $this->config = $config;
+    }
+
     public function getConfig()
     {
         return [
             'payment' => [
                 self::CODE => [
-                    'transactionResults' => [
-                        ClientMock::SUCCESS => __('Success'),
-                        ClientMock::FAILURE => __('Fraud')
-                    ]
-                ]
+                    'publicKey' => (string) $this->config->getValue('public_key'),
+                    'sandbox' => $this->config->getValue('environment') !== Environment::ENVIRONMENT_PRODUCTION,
+                    'theme' => (string) $this->config->getValue('theme'),
+                ],
             ],
-            'env' => true,
-            'public_key' => '299d09a01c5811ec917be1e6b38a3730'
         ];
     }
 }
