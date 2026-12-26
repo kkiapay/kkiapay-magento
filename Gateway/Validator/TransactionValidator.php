@@ -12,7 +12,7 @@ use Magento\Sales\Model\ResourceModel\Order\Payment\Transaction\CollectionFactor
 
 /**
  * Accepts the payment only if kkiapay confirms a successful transaction with the same id,
- * in XOF, for at least the order amount, and that transaction was never used by another order.
+ * in XOF, for at least the order amount and for this cart, and that transaction was never used by another order.
  */
 class TransactionValidator extends AbstractValidator
 {
@@ -63,6 +63,16 @@ class TransactionValidator extends AbstractValidator
         if (!isset($api['amount']) || !is_numeric($api['amount'])
             || round((float) $api['amount']) < round((float) ($response[VerifyRequest::EXPECTED_AMOUNT] ?? INF))) {
             return 'amount mismatch';
+        }
+        // The widget "data" comes back as "state": the payment must have been made for this very cart.
+        $state = $api['state'] ?? null;
+        if (is_string($state)) {
+            $state = json_decode($state, true);
+        }
+        $quoteId = (int) ($response[VerifyRequest::QUOTE_ID] ?? 0);
+        if (!is_array($state) || ($state['sdk'] ?? '') !== 'magento'
+            || $quoteId === 0 || (int) ($state['quote_id'] ?? 0) !== $quoteId) {
+            return 'cart mismatch';
         }
         $used = $this->transactionCollectionFactory->create()
             ->addFieldToFilter('txn_id', $transactionId)

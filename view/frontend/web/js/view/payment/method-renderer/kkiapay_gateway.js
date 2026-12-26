@@ -69,7 +69,9 @@ define(
                     theme: config.theme || undefined,
                     name: [billing.firstname, billing.lastname].filter(Boolean).join(' '),
                     email: quote.guestEmail || (window.customerData && window.customerData.email) || '',
-                    sdk: 'magento'
+                    sdk: 'magento',
+                    // Returned by the status API as "state" and checked by the server.
+                    data: { sdk: 'magento', quote_id: config.quoteId }
                 });
 
                 return false;

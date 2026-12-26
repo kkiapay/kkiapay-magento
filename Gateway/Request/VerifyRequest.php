@@ -17,6 +17,7 @@ class VerifyRequest implements BuilderInterface
     public const EXPECTED_AMOUNT = 'expected_amount';
     public const CURRENCY = 'currency';
     public const STORE_ID = 'store_id';
+    public const QUOTE_ID = 'quote_id';
 
     public function build(array $buildSubject)
     {
@@ -32,6 +33,7 @@ class VerifyRequest implements BuilderInterface
             self::EXPECTED_AMOUNT => (float) $order->getGrandTotalAmount(),
             self::CURRENCY => (string) $order->getCurrencyCode(),
             self::STORE_ID => (int) $order->getStoreId(),
+            self::QUOTE_ID => (int) $paymentDO->getPayment()->getOrder()->getQuoteId(),
         ];
     }
 }
