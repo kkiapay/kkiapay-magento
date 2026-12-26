@@ -32,91 +32,30 @@
         </arguments>
     </virtualType>
 
-    <type name="Magento\KkiapayPaymentGateway\Gateway\Http\Client\ClientMock">
+    <type name="Magento\KkiapayPaymentGateway\Gateway\Http\Client\KkiapayClient">
         <arguments>
+            <argument name="config" xsi:type="object">KkiapayPaymentGatewayConfig</argument>
             <argument name="logger" xsi:type="object">KkiapayPaymentGatewayLogger</argument>
         </arguments>
     </type>
 
-    <!-- Commands infrastructure -->
+    <!-- Commands: authorize and capture both verify the transaction with the kkiapay status API -->
     <virtualType name="KkiapayPaymentGatewayCommandPool" type="Magento\Payment\Gateway\Command\CommandPool">
         <arguments>
             <argument name="commands" xsi:type="array">
-                <item name="authorize" xsi:type="string">KkiapayPaymentGatewayAuthorizeCommand</item>
-                <item name="capture" xsi:type="string">KkiapayPaymentGatewayCaptureCommand</item>
-                <item name="void" xsi:type="string">KkiapayPaymentGatewayVoidCommand</item>
+                <item name="authorize" xsi:type="string">KkiapayPaymentGatewayVerifyCommand</item>
+                <item name="capture" xsi:type="string">KkiapayPaymentGatewayVerifyCommand</item>
             </argument>
         </arguments>
     </virtualType>
 
-    <!-- Authorize command -->
-    <virtualType name="KkiapayPaymentGatewayAuthorizeCommand" type="Magento\Payment\Gateway\Command\GatewayCommand">
+    <virtualType name="KkiapayPaymentGatewayVerifyCommand" type="Magento\Payment\Gateway\Command\GatewayCommand">
         <arguments>
-            <argument name="requestBuilder" xsi:type="object">KkiapayPaymentGatewayAuthorizationRequest</argument>
-            <argument name="handler" xsi:type="object">KkiapayPaymentGatewayResponseHandlerComposite</argument>
+            <argument name="requestBuilder" xsi:type="object">Magento\KkiapayPaymentGateway\Gateway\Request\VerifyRequest</argument>
             <argument name="transferFactory" xsi:type="object">Magento\KkiapayPaymentGateway\Gateway\Http\TransferFactory</argument>
-            <argument name="client" xsi:type="object">Magento\KkiapayPaymentGateway\Gateway\Http\Client\ClientMock</argument>
-        </arguments>
-    </virtualType>
-
-    <!-- Authorization Request -->
-    <virtualType name="KkiapayPaymentGatewayAuthorizationRequest" type="Magento\Payment\Gateway\Request\BuilderComposite">
-        <arguments>
-            <argument name="builders" xsi:type="array">
-                <item name="transaction" xsi:type="string">Magento\KkiapayPaymentGateway\Gateway\Request\AuthorizationRequest</item>
-                <item name="mockData" xsi:type="string">Magento\KkiapayPaymentGateway\Gateway\Request\MockDataRequest</item>
-            </argument>
-        </arguments>
-    </virtualType>
-    <type name="Magento\KkiapayPaymentGateway\Gateway\Request\AuthorizationRequest">
-        <arguments>
-            <argument name="config" xsi:type="object">KkiapayPaymentGatewayConfig</argument>
-        </arguments>
-    </type>
-
-    <!-- Capture command -->
-    <virtualType name="KkiapayPaymentGatewayCaptureCommand" type="Magento\Payment\Gateway\Command\GatewayCommand">
-        <arguments>
-            <argument name="requestBuilder" xsi:type="object">Magento\KkiapayPaymentGateway\Gateway\Request\CaptureRequest</argument>
+            <argument name="client" xsi:type="object">Magento\KkiapayPaymentGateway\Gateway\Http\Client\KkiapayClient</argument>
+            <argument name="validator" xsi:type="object">Magento\KkiapayPaymentGateway\Gateway\Validator\TransactionValidator</argument>
             <argument name="handler" xsi:type="object">Magento\KkiapayPaymentGateway\Gateway\Response\TxnIdHandler</argument>
-            <argument name="transferFactory" xsi:type="object">Magento\KkiapayPaymentGateway\Gateway\Http\TransferFactory</argument>
-            <argument name="validator" xsi:type="object">Magento\KkiapayPaymentGateway\Gateway\Validator\ResponseCodeValidator</argument>
-            <argument name="client" xsi:type="object">Magento\KkiapayPaymentGateway\Gateway\Http\Client\ClientMock</argument>
-        </arguments>
-    </virtualType>
-
-    <!-- Capture Request -->
-    <type name="Magento\KkiapayPaymentGateway\Gateway\Request\CaptureRequest">
-        <arguments>
-            <argument name="config" xsi:type="object">KkiapayPaymentGatewayConfig</argument>
-        </arguments>
-    </type>
-
-    <!-- Void command -->
-    <virtualType name="KkiapayPaymentGatewayVoidCommand" type="Magento\Payment\Gateway\Command\GatewayCommand">
-        <arguments>
-            <argument name="requestBuilder" xsi:type="object">Magento\KkiapayPaymentGateway\Gateway\Request\VoidRequest</argument>
-            <argument name="handler" xsi:type="object">Magento\KkiapayPaymentGateway\Gateway\Response\TxnIdHandler</argument>
-            <argument name="transferFactory" xsi:type="object">Magento\KkiapayPaymentGateway\Gateway\Http\TransferFactory</argument>
-            <argument name="validator" xsi:type="object">Magento\KkiapayPaymentGateway\Gateway\Validator\ResponseCodeValidator</argument>
-            <argument name="client" xsi:type="object">Magento\KkiapayPaymentGateway\Gateway\Http\Client\ClientMock</argument>
-        </arguments>
-    </virtualType>
-
-    <!-- Void Request -->
-    <type name="Magento\KkiapayPaymentGateway\Gateway\Request\VoidRequest">
-        <arguments>
-            <argument name="config" xsi:type="object">KkiapayPaymentGatewayConfig</argument>
-        </arguments>
-    </type>
-
-    <!-- Response handlers -->
-    <virtualType name="KkiapayPaymentGatewayResponseHandlerComposite" type="Magento\Payment\Gateway\Response\HandlerChain">
-        <arguments>
-            <argument name="handlers" xsi:type="array">
-                <item name="txnid" xsi:type="string">Magento\KkiapayPaymentGateway\Gateway\Response\TxnIdHandler</item>
-                <item name="fraud" xsi:type="string">Magento\KkiapayPaymentGateway\Gateway\Response\FraudHandler</item>
-            </argument>
         </arguments>
     </virtualType>
 
@@ -135,6 +74,12 @@
     </virtualType>
 
     <type name="Magento\KkiapayPaymentGateway\Block\Info">
+        <arguments>
+            <argument name="config" xsi:type="object">KkiapayPaymentGatewayConfig</argument>
+        </arguments>
+    </type>
+
+    <type name="Magento\KkiapayPaymentGateway\Model\Ui\ConfigProvider">
         <arguments>
             <argument name="config" xsi:type="object">KkiapayPaymentGatewayConfig</argument>
         </arguments>
